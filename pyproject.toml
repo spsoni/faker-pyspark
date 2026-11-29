@@ -1,6 +1,6 @@
 [project]
 name = "faker-pyspark"
-version = "0.9.0"
+version = "0.10.0"
 description = "A Faker provider for PySpark: give it a schema, get a DataFrame of realistic, reproducible fake data"
 readme = "README.md"
 license = "MIT"
