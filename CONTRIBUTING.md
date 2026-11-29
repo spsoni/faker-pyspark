@@ -35,9 +35,12 @@ SHAs; Dependabot keeps both current.
 ## Guidelines
 
 - **Add tests** for bug fixes and features, and keep coverage where it is.
-- **Tests must be deterministic in outcome.** The provider generates random schemas, so
-  assert on properties that hold for every draw, and re-run a new test several times
-  before trusting it.
+- **Tests must be deterministic in outcome.** The data is random, so assert on
+  properties that hold for every draw (or seed the Faker), and re-run a new test several
+  times before trusting it.
+- **Features start with a story.** Larger work is planned as a story in
+  `docs/compass/stories/` and approved before any code; `docs/compass/STATUS.md` shows
+  what is in flight. Bug fixes, docs changes and chores need no story.
 - **Document user-facing changes** in `README.md`.
 - **Use [Conventional Commits](https://www.conventionalcommits.org/)** for anything that
   lands on `main` (pull requests are squash-merged, so the PR title is what counts):

@@ -28,6 +28,18 @@ The data is fake: it looks real, but it is random. Do not use it as real data.
 
 Requires Python 3.11+ and a Java runtime for Spark.
 
+> [!NOTE]
+> This README describes 0.10, which is not on PyPI yet. `pip install faker-pyspark`
+> currently installs an older release with a different API (see
+> [Upgrading from 0.9](#upgrading-from-09)). Until 0.10 is published, install from GitHub:
+>
+> ```bash
+> pip install 'faker-pyspark @ git+https://github.com/spsoni/faker-pyspark'
+> pip install 'faker-pyspark[pyspark] @ git+https://github.com/spsoni/faker-pyspark'  # with PySpark
+> ```
+>
+> A build from GitHub reports version 0.9.0 until 0.10 is released, but has the API below.
+
 If your environment already has PySpark (Databricks, EMR, Glue, or your own install), the
 plain package is enough:
 
@@ -49,7 +61,10 @@ For each column, the first of these that applies wins:
 2. **A `faker` entry in the field's metadata**, so a schema can carry its own instructions.
 3. **The column's name.** `email`, `customer_email`, `billing_city`, `fname`, `zip` and
    `uuid` get matching text; `age`, `unit_price`, `latitude`, `rating` and `date_of_birth`
-   get plausible ranges.
+   get plausible ranges. A name matches whole or by its trailing words, so `billing_city`
+   finds `city`; generic words such as `name` and `state` match only a whole column name,
+   so `product_name` does not get a person's name. The full list is in
+   [`_catalog.py`](https://github.com/spsoni/faker-pyspark/blob/main/faker_pyspark/_catalog.py).
 4. **The column's type.** Every Spark type is covered: strings (including `varchar(n)` and
    `char(n)`), booleans, all integer sizes, float, double, decimal, date, timestamp,
    timestamp_ntz, binary, day-time intervals, and arrays, maps and structs nested to any
@@ -75,7 +90,8 @@ df = fake.pyspark_dataframe(
 ```
 
 Array elements are addressed with `[]`, as in `"tags[]"` or `"people[].role"`. A misspelt
-column name or Faker method is an error, not a silent no-op.
+column name or Faker method is an error, not a silent no-op: it raises
+`GeneratorSpecError` naming the column.
 
 The same instructions can live in the schema:
 
@@ -91,7 +107,8 @@ schema = StructType([
 
 ## Reproducible data
 
-All randomness comes from your Faker instance, so seeding it fixes the output:
+All randomness comes from your Faker instance, so seeding it (`fake.seed_instance(n)`, or
+`Faker.seed(n)` for every instance) fixes the output:
 
 ```python
 fake.seed_instance(42)
@@ -110,11 +127,11 @@ a seeded run gives the same values tomorrow as it does today.
 ```python
 fake.pyspark_dataframe(
     schema,              # StructType, DDL string, or omit for a random schema
-    rows=10,
-    spark=None,          # defaults to the active session, or starts one
-    null_ratio=0.1,      # share of nulls in nullable columns
-    array_size=(1, 3),   # inclusive length range for arrays and maps
-    locale="ja_JP",      # defaults to your Faker's locale
+    rows=10,             # default 10
+    spark=None,          # default: the active session, or a new one
+    null_ratio=0.1,      # share of nulls in nullable columns; default 0.0
+    array_size=(1, 3),   # inclusive length range for arrays and maps; default (1, 3)
+    locale="ja_JP",      # a locale or list of locales; default: your Faker's locale
 )
 
 fake.pyspark_rows(schema, rows=10)          # the same data as a list of dictionaries
@@ -122,12 +139,34 @@ fake.pyspark_schema(columns=(3, 8))         # a random schema of realistically n
 fake.pyspark_schema(columns=5, nested=True)  # ...allowing structs, arrays and maps
 ```
 
+`pyspark_rows` takes the same options. It needs a Spark session only to parse a DDL
+string; given a `StructType` it runs without one, which suits fast unit tests.
+
 Providers you have added to your Faker are available to overrides by method name.
+
+## Errors
+
+Everything this package raises derives from `FakerPySparkError`:
+
+- `GeneratorSpecError` (also a `ValueError`): an override, a `faker` metadata entry or an
+  option is not valid.
+- `UnsupportedTypeError` (also a `TypeError`): a column's type cannot be generated; give
+  that column an override.
+
+## Scale
+
+Rows are currently generated on the driver, at roughly 7,000 rows a second per core for an
+eight-column schema, so very large DataFrames are slow. Spark Connect is not supported
+yet. Executor-side generation for both is next on the
+[roadmap](https://github.com/spsoni/faker-pyspark/blob/main/PLAN.md).
 
 ## Command line
 
-```bash
-faker pyspark_schema -i faker_pyspark
+Prints a random schema:
+
+```console
+$ faker pyspark_schema -i faker_pyspark
+StructType([StructField('user_name', StringType(), True), StructField('quantity', IntegerType(), True), ...])
 ```
 
 ## Upgrading from 0.9
