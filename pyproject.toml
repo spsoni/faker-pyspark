@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Software Development :: Testing",
     "Typing :: Typed",
 ]
-dependencies = ["faker>=18.11"]
+dependencies = ["faker>=40.63.0"]
 
 [project.optional-dependencies]
 # PySpark is an extra so that installing on a cluster that already ships Spark
