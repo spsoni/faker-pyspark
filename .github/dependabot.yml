@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # A library: raise a lower bound only when a new version falls outside it, so
+    # dependency bumps never silently narrow the range users can install.
+    versioning-strategy: increase-if-necessary
     # Same one-week cooldown as `exclude-newer` in pyproject.toml.
     cooldown:
       default-days: 7
