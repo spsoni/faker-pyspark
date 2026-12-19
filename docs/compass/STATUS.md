@@ -7,7 +7,7 @@
 001 tooling trial, 002 reproducible core, 003 new schema-driven API (see `stories/`).
 
 ## Now
-**004** — scale: executor-side generation, Spark Connect.
+**004** — scale: executor-side generation, Spark Connect (paused on `story-004-scale`; `SPARK_REMOTE` runs fail on main until it lands).
 
 ## Next
 1. **005** — test ergonomics: keys, related tables, pytest fixtures.
