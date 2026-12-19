@@ -36,17 +36,17 @@ Changelog = "https://github.com/spsoni/faker-pyspark/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6.150",
+    "hypothesis>=6.170.17",
     "mypy>=1.13",
-    "prek>=0.5.10",
+    "prek>=0.5.11",
     "pyspark>=3.4",
     "pytest>=8.3",
     "pytest-cov>=6.0",
-    "ruff>=0.8",
+    "ruff>=0.17.6",
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.7,<0.14"]
+requires = ["uv_build>=0.13.10,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv]
